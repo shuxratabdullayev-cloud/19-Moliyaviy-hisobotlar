@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balans hisoboti va Moliyaviy tahlil — Simulyator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap');
+
+:root {
+  --bg: #0f1629;
+  --card: #1a2240;
+  --card2: #212d52;
+  --accent: #4facfe;
+  --accent2: #00f2fe;
+  --gold: #ffd700;
+  --green: #00e676;
+  --red: #ff5252;
+  --orange: #ffab40;
+  --pink: #ff4081;
+  --white: #e8eaf6;
+  --text: #c5cae9;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.stars {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events: none; z-index:0;
+}
+.star {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s infinite alternate;
+}
+@keyframes twinkle { 0%{opacity:0.2} 100%{opacity:1} }
+
+.container {
+  position: relative; z-index:1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #1565c0 100%);
+  border-radius: var(--radius);
+  margin-bottom: 30px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background: radial-gradient(ellipse, rgba(79,172,254,0.15) 0%, transparent 70%);
+  animation: rotateGlow 10s linear infinite;
+}
+@keyframes rotateGlow { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2em;
+  background: linear-gradient(90deg, var(--gold), var(--accent2), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  position: relative;
+}
+.header p {
+  color: var(--text);
+  margin-top: 8px;
+  font-size: 1em;
+  position: relative;
+}
+.brand {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 18px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #1a1a2e;
+  border-radius: 30px;
+  font-weight: 800;
+  font-size: 0.85em;
+  position: relative;
+}
+
+/* NAV */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+.nav-btn {
+  padding: 10px 18px;
+  border: 2px solid var(--card2);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 30px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+.nav-btn:hover, .nav-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0f1629;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(79,172,254,0.4);
+}
+
+/* SECTIONS */
+.section { display: none; animation: fadeIn 0.5s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* INFOGRAPHIC */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.info-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--accent);
+  transition: transform 0.3s;
+}
+.info-card:hover { transform: translateY(-4px); }
+.info-card h3 {
+  color: var(--accent);
+  font-size: 1.1em;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.info-card ul { list-style: none; }
+.info-card li {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--text);
+  font-size: 0.9em;
+}
+.info-card li::before { content:'▸ '; color: var(--accent2); }
+.info-full {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.info-full h3 { color: var(--gold); margin-bottom: 12px; }
+.info-full p { color: var(--text); line-height: 1.7; font-size: 0.95em; }
+.info-schema {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.schema-box {
+  background: var(--card2);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+.schema-box h4 { color: var(--accent2); margin-bottom: 8px; }
+.schema-box p { font-size: 0.85em; color: var(--text); }
+
+/* FLASHCARD */
+.flash-container {
+  perspective: 1200px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.flash-card {
+  width: 100%;
+  min-height: 280px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+.flash-card.flipped { transform: rotateY(180deg); }
+.flash-front, .flash-back {
+  position: absolute;
+  width: 100%; height: 100%;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-align: center;
+}
+.flash-front {
+  background: linear-gradient(135deg, #1a237e, #283593);
+  border: 2px solid var(--accent);
+}
+.flash-back {
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+  border: 2px solid var(--green);
+  transform: rotateY(180deg);
+}
+.flash-front h3 { color: var(--accent2); font-size: 1.3em; line-height: 1.5; }
+.flash-back p { color: #c8e6c9; font-size: 1.1em; line-height: 1.6; }
+.flash-nav {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.flash-btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.95em;
+  transition: all 0.3s;
+}
+.flash-btn.prev { background: var(--card2); color: var(--text); }
+.flash-btn.next { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0f1629; }
+.flash-counter {
+  text-align: center;
+  margin-top: 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* WHEEL */
+.wheel-area {
+  text-align: center;
+}
+.wheel-wrapper {
+  position: relative;
+  display: inline-block;
+  margin: 20px auto;
+}
+.wheel-canvas {
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(79,172,254,0.3), 0 0 80px rgba(0,242,254,0.1);
+}
+.wheel-pointer {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 36px solid var(--gold);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  z-index: 2;
+}
+.spin-btn {
+  display: inline-block;
+  margin: 16px auto;
+  padding: 14px 48px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #1a1a2e;
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 1.1em;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(255,215,0,0.3);
+}
+.spin-btn:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(255,215,0,0.5); }
+.spin-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+.wheel-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.wheel-stat {
+  background: var(--card);
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.wheel-stat span { color: var(--accent2); }
+
+/* QUESTION MODAL */
+.q-overlay {
+  display: none;
+  position: fixed;
+  top:0; left:0; width:100%; height:100%;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.q-overlay.show { display: flex; }
+.q-box {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 30px;
+  max-width: 620px;
+  width: 100%;
+  box-shadow: 0 0 60px rgba(79,172,254,0.2);
+  animation: popIn 0.4s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes popIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+.q-category {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.8em;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.q-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.timer-bar {
+  flex:1; height: 8px;
+  background: var(--card2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  border-radius: 4px;
+  transition: width 1s linear;
+}
+.timer-text {
+  font-weight: 800;
+  font-size: 1.1em;
+  min-width: 40px;
+  text-align: right;
+}
+.q-text {
+  font-size: 1.1em;
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+.q-options { display: flex; flex-direction: column; gap: 10px; }
+.q-opt {
+  padding: 14px 20px;
+  background: var(--card2);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--white);
+  transition: all 0.3s;
+  text-align: left;
+}
+.q-opt:hover:not(.selected) {
+  border-color: var(--accent);
+  background: rgba(79,172,254,0.1);
+}
+.q-opt.correct {
+  border-color: var(--green);
+  background: rgba(0,230,118,0.15);
+  color: var(--green);
+}
+.q-opt.wrong {
+  border-color: var(--red);
+  background: rgba(255,82,82,0.15);
+  color: var(--red);
+}
+
+/* TEST SECTIONS */
+.test-area {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.test-q {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.test-q h4 {
+  color: var(--accent);
+  margin-bottom: 14px;
+  font-size: 1em;
+  line-height: 1.5;
+}
+.test-opts { display: flex; flex-direction: column; gap: 8px; }
+.test-opt {
+  padding: 12px 16px;
+  background: var(--card2);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--text);
+  transition: all 0.2s;
+  text-align: left;
+}
+.test-opt:hover { border-color: var(--accent); }
+.test-opt.chosen { border-color: var(--accent); background: rgba(79,172,254,0.12); color: var(--white); }
+.test-opt.t-correct { border-color: var(--green); background: rgba(0,230,118,0.12); color: var(--green); }
+.test-opt.t-wrong { border-color: var(--red); background: rgba(255,82,82,0.12); color: var(--red); }
+
+.test-submit {
+  display: block;
+  margin: 20px auto;
+  padding: 14px 48px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0f1629;
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.test-submit:hover { transform: scale(1.04); }
+.test-result {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  margin-top: 20px;
+  display: none;
+}
+.test-result h3 { color: var(--gold); margin-bottom: 8px; }
+.test-result .score { font-size: 2.5em; font-weight: 900; color: var(--accent2); }
+.test-explanation {
+  display: none;
+  margin-top: 16px;
+  text-align: left;
+}
+.test-explanation .exp-item {
+  background: var(--card2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 0.9em;
+}
+.exp-item.exp-wrong { border-left: 4px solid var(--red); }
+.exp-item.exp-right { border-left: 4px solid var(--green); }
+
+/* FIREWORKS */
+.fireworks-canvas {
+  position: fixed;
+  top:0; left:0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 200;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.5em; }
+  .nav-btn { font-size: 0.75em; padding: 8px 12px; }
+  .info-grid { grid-template-columns: 1fr; }
+  .info-schema { grid-template-columns: 1fr; }
+  .q-box { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<canvas class="fireworks-canvas" id="fireworksCanvas"></canvas>
+
+<div class="container">
+  <div class="header">
+    <h1>Balans hisoboti va Moliyaviy tahlil</h1>
+    <p>Interaktiv o'quv simulyatori</p>
+    <div class="brand">FAXR MADAD KONSALT buxgalteriya maktabi</div>
+  </div>
+
+  <div class="nav" id="nav">
+    <button class="nav-btn active" onclick="showSection('infographic')">Infografika</button>
+    <button class="nav-btn" onclick="showSection('flashcard')">Fleshkartalar</button>
+    <button class="nav-btn" onclick="showSection('wheel')">Omad G'ildiragi</button>
+    <button class="nav-btn" onclick="showSection('test1')">Test 1: Nazariya</button>
+    <button class="nav-btn" onclick="showSection('test2')">Test 2: Tahliliy</button>
+    <button class="nav-btn" onclick="showSection('test3')">Test 3: Provodkalar</button>
+  </div>
+
+  <!-- ========== 1. INFOGRAPHIC ========== -->
+  <div class="section active" id="sec-infographic">
+    <div class="info-full">
+      <h3>Buxgalteriya balansi nima?</h3>
+      <p>Buxgalteriya balansi — tashkilotning muayyan sanaga mulkiy va moliyaviy holatini aks ettiruvchi moliyaviy hisobot shaklidir. Balans ikki qismdan iborat: <strong>Aktiv</strong> (mol-mulk) va <strong>Passiv</strong> (mablag'lar manbalari). Asosiy qoida: <strong>Aktiv = Passiv</strong>.</p>
+      <div class="info-schema">
+        <div class="schema-box">
+          <h4>AKTIV</h4>
+          <p>I bo'lim: Uzoq muddatli aktivlar<br>II bo'lim: Joriy aktivlar</p>
+        </div>
+        <div class="schema-box">
+          <h4>PASSIV</h4>
+          <p>I bo'lim: O'z mablag'lari manbalari<br>II bo'lim: Majburiyatlar</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card" style="border-left-color: var(--accent);">
+        <h3>I. Uzoq muddatli aktivlar</h3>
+        <ul>
+          <li>Asosiy vositalar (0100-0300 hisobvaraqlar)</li>
+          <li>Nomoddiy aktivlar (0400-0500 hisobvaraqlar)</li>
+          <li>Uzoq muddatli investitsiyalar (0600 hisobvaraqlar)</li>
+          <li>Kapital qo'yilmalar (0800 hisobvaraqlar)</li>
+          <li>Uzoq muddatli debitorlik qarzi</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left-color: var(--accent2);">
+        <h3>II. Joriy aktivlar</h3>
+        <ul>
+          <li>Tovar-moddiy zahiralar (1000-2900 hisobvaraqlar)</li>
+          <li>Debitorlik qarzlari (4000 hisobvaraqlar)</li>
+          <li>Pul mablag'lari (5000 hisobvaraqlar)</li>
+          <li>Qisqa muddatli investitsiyalar (5800)</li>
+          <li>Kelgusi davr xarajatlari (3100)</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left-color: var(--green);">
+        <h3>I. O'z mablag'lari manbalari</h3>
+        <ul>
+          <li>Ustav kapitali (8300 hisobvaraqlar)</li>
+          <li>Qo'shilgan kapital (8400)</li>
+          <li>Rezerv kapitali (8500)</li>
+          <li>Taqsimlanmagan foyda (8700)</li>
+          <li>Maqsadli tushumlar (8800)</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left-color: var(--gold);">
+        <h3>II. Majburiyatlar</h3>
+        <ul>
+          <li>Uzoq muddatli majburiyatlar (7000-7900)</li>
+          <li>Joriy majburiyatlar (6000-6900)</li>
+          <li>Bank kreditlari (6810, 7810)</li>
+          <li>Byudjetga to'lovlar (6410)</li>
+          <li>Mehnatga haq to'lash qarzi (6700)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-full">
+      <h3>Moliyaviy tahlil vositalari</h3>
+      <p>Moliyaviy tahlil korxonaning moliyaviy holati va faoliyat natijalarini baholash uchun ishlatiladi. Uchta asosiy vosita:</p>
+      <div class="info-schema">
+        <div class="schema-box">
+          <h4>Gorizontal tahlil</h4>
+          <p>Ko'rsatkichlarning davrdan davrga o'sish yoki pasayish dinamikasini o'rganadi</p>
+        </div>
+        <div class="schema-box">
+          <h4>Vertikal tahlil</h4>
+          <p>Har bir ko'rsatkichni balans valyutasiga foiz ulushi sifatida taqdim etadi</p>
+        </div>
+        <div class="schema-box">
+          <h4>Koeffitsiyentlar tahlili</h4>
+          <p>Likvidlilik, rentabellik, ishbilarmonlik faolligi koeffitsiyentlari</p>
+        </div>
+        <div class="schema-box">
+          <h4>Moliyaviy barqarorlik</h4>
+          <p>Xususiy va qarz mablag'lari nisbatini baholaydi</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card" style="border-left-color: var(--pink);">
+        <h3>Likvidlilik koeffitsiyentlari</h3>
+        <ul>
+          <li>Joriy likvidlilik = Joriy aktivlar / Joriy majburiyatlar</li>
+          <li>Tezkor likvidlilik = (JA - TMZ) / Joriy majburiyatlar</li>
+          <li>Mutlaq likvidlilik = Pul mablag'lari / Joriy majburiyatlar</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left-color: var(--orange);">
+        <h3>Rentabellik koeffitsiyentlari</h3>
+        <ul>
+          <li>Sof rentabellik = Sof foyda / Sof tushum</li>
+          <li>Aktivlar rentabelligi = Sof foyda / Aktivlar</li>
+          <li>Xususiy kapital rentabelligi = Sof foyda / Xususiy kapital</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 2. FLASHCARDS ========== -->
+  <div class="section" id="sec-flashcard">
+    <div class="flash-container">
+      <div class="flash-card" id="flashCard" onclick="flipCard()">
+        <div class="flash-front">
+          <h3 id="flashQ"></h3>
+          <p style="color:var(--text);margin-top:10px;font-size:0.85em;">Javobni ko'rish uchun bosing</p>
+        </div>
+        <div class="flash-back">
+          <p id="flashA"></p>
+        </div>
+      </div>
+    </div>
+    <div class="flash-nav">
+      <button class="flash-btn prev" onclick="prevFlash()">&#9664; Oldingi</button>
+      <button class="flash-btn next" onclick="nextFlash()">Keyingi &#9654;</button>
+    </div>
+    <div class="flash-counter" id="flashCounter"></div>
+  </div>
+
+  <!-- ========== 3. WHEEL ========== -->
+  <div class="section" id="sec-wheel">
+    <div class="wheel-area">
+      <div class="wheel-stats">
+        <div class="wheel-stat">Ball: <span id="wScore">0</span></div>
+        <div class="wheel-stat">To'g'ri: <span id="wCorrect">0</span></div>
+        <div class="wheel-stat">Noto'g'ri: <span id="wWrong">0</span></div>
+        <div class="wheel-stat">Savol: <span id="wCount">0</span>/20</div>
+      </div>
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="380" height="380" class="wheel-canvas"></canvas>
+      </div>
+      <br>
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">Aylantirish</button>
+      <div id="wheelEnd" style="display:none;margin-top:20px;">
+        <h3 style="color:var(--gold);font-size:1.4em;">O'yin tugadi!</h3>
+        <p style="margin:10px 0;color:var(--text);" id="wheelFinal"></p>
+        <button class="spin-btn" onclick="resetWheel()">Qayta boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== QUESTION OVERLAY ========== -->
+  <div class="q-overlay" id="qOverlay">
+    <div class="q-box">
+      <div class="q-category" id="qCat"></div>
+      <div class="q-timer">
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="timer-text" id="timerText">20</div>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-options" id="qOpts"></div>
+    </div>
+  </div>
+
+  <!-- ========== 4. TEST 1 ========== -->
+  <div class="section" id="sec-test1">
+    <h2 style="text-align:center;color:var(--accent);margin-bottom:20px;">Test 1: Nazariy savollar</h2>
+    <div class="test-area" id="test1Area"></div>
+    <button class="test-submit" onclick="checkTest('test1')">Tekshirish</button>
+    <div class="test-result" id="test1Result">
+      <h3>Natija</h3>
+      <div class="score" id="test1Score"></div>
+      <div class="test-explanation" id="test1Exp"></div>
+    </div>
+  </div>
+
+  <!-- ========== 5. TEST 2 ========== -->
+  <div class="section" id="sec-test2">
+    <h2 style="text-align:center;color:var(--pink);margin-bottom:20px;">Test 2: Tahliliy savollar</h2>
+    <div class="test-area" id="test2Area"></div>
+    <button class="test-submit" onclick="checkTest('test2')">Tekshirish</button>
+    <div class="test-result" id="test2Result">
+      <h3>Natija</h3>
+      <div class="score" id="test2Score"></div>
+      <div class="test-explanation" id="test2Exp"></div>
+    </div>
+  </div>
+
+  <!-- ========== 6. TEST 3 ========== -->
+  <div class="section" id="sec-test3">
+    <h2 style="text-align:center;color:var(--gold);margin-bottom:20px;">Test 3: Buxgalteriya provodkalari</h2>
+    <p style="text-align:center;color:var(--text);margin-bottom:20px;">FAXR MADAD KONSALT buxgalteriya maktabi</p>
+    <div class="test-area" id="test3Area"></div>
+    <button class="test-submit" onclick="checkTest('test3')">Tekshirish</button>
+    <div class="test-result" id="test3Result">
+      <h3>Natija</h3>
+      <div class="score" id="test3Score"></div>
+      <div class="test-explanation" id="test3Exp"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== STARS =====================
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*3+'s';
+    s.style.width=s.style.height=(Math.random()*2+1)+'px';
+    c.appendChild(s);
+  }
+})();
+
+// ===================== AUDIO =====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getCtx(){ if(!audioCtx) audioCtx=new AudioCtx(); return audioCtx; }
+
+function playCorrectSound(){
+  const ctx=getCtx(), t=ctx.currentTime;
+  [[523.25,0],[659.25,0.1],[783.99,0.2],[1046.5,0.3]].forEach(([f,d])=>{
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.18,t+d);
+    g.gain.exponentialRampToValueAtTime(0.001,t+d+0.4);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t+d); o.stop(t+d+0.4);
+  });
+}
+function playWrongSound(){
+  const ctx=getCtx(), t=ctx.currentTime;
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sawtooth'; o.frequency.setValueAtTime(300,t);
+  o.frequency.exponentialRampToValueAtTime(100,t+0.4);
+  g.gain.setValueAtTime(0.15,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t+0.5);
+}
+function playTickSound(){
+  const ctx=getCtx(), t=ctx.currentTime;
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sine'; o.frequency.value=800;
+  g.gain.setValueAtTime(0.06,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t+0.05);
+}
+function playVictoryMusic(){
+  const ctx=getCtx(), t=ctx.currentTime;
+  const melody=[523,587,659,698,783,880,988,1046];
+  melody.forEach((f,i)=>{
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.12,t+i*0.12);
+    g.gain.exponentialRampToValueAtTime(0.001,t+i*0.12+0.3);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t+i*0.12); o.stop(t+i*0.12+0.3);
+  });
+}
+function playSpinSound(){
+  const ctx=getCtx(), t=ctx.currentTime;
+  for(let i=0;i<8;i++){
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.value=400+i*50;
+    g.gain.setValueAtTime(0.06,t+i*0.08);
+    g.gain.exponentialRampToValueAtTime(0.001,t+i*0.08+0.06);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t+i*0.08); o.stop(t+i*0.08+0.06);
+  }
+}
+
+// ===================== FIREWORKS =====================
+const fwCanvas=document.getElementById('fireworksCanvas');
+const fwCtx=fwCanvas.getContext('2d');
+let particles=[], fwRunning=false;
+
+function resizeFw(){ fwCanvas.width=window.innerWidth; fwCanvas.height=window.innerHeight; }
+window.addEventListener('resize',resizeFw); resizeFw();
+
+function launchFireworks(){
+  fwRunning=true;
+  for(let b=0;b<5;b++){
+    setTimeout(()=>{
+      const cx=Math.random()*fwCanvas.width;
+      const cy=Math.random()*fwCanvas.height*0.5+50;
+      const colors=['#ff4081','#ffd700','#00e676','#4facfe','#ff5252','#00f2fe','#ffab40'];
+      for(let i=0;i<40;i++){
+        const a=Math.random()*Math.PI*2;
+        const sp=Math.random()*5+2;
+        particles.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:60+Math.random()*30,
+          color:colors[Math.floor(Math.random()*colors.length)],size:Math.random()*3+1});
+      }
+    },b*400);
+  }
+  animateFw();
+  setTimeout(()=>{fwRunning=false;},3500);
+}
+
+function animateFw(){
+  if(!fwRunning&&particles.length===0) return;
+  fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.life--;
+    fwCtx.globalAlpha=Math.max(0,p.life/60);
+    fwCtx.fillStyle=p.color;
+    fwCtx.beginPath(); fwCtx.arc(p.x,p.y,p.size,0,Math.PI*2); fwCtx.fill();
+  });
+  fwCtx.globalAlpha=1;
+  particles=particles.filter(p=>p.life>0);
+  requestAnimationFrame(animateFw);
+}
+
+// ===================== NAVIGATION =====================
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active',b.textContent.toLowerCase().includes(
+      id==='infographic'?'infografika':id==='flashcard'?'fleshkarta':id==='wheel'?'omad':
+      id==='test1'?'nazariya':id==='test2'?'tahliliy':'provodka'));
+  });
+  const btns=document.querySelectorAll('.nav-btn');
+  btns.forEach(b=>b.classList.remove('active'));
+  const idx={infographic:0,flashcard:1,wheel:2,test1:3,test2:4,test3:5}[id];
+  if(idx!==undefined) btns[idx].classList.add('active');
+}
+
+// ===================== FLASHCARDS =====================
+const flashcards=[
+  {q:"Buxgalteriya balansi nima?",a:"Tashkilotning muayyan sanaga mulkiy va moliyaviy holatini aks ettiruvchi moliyaviy hisobot shakli."},
+  {q:"Balansning asosiy qoidasi qanday?",a:"Aktiv = Passiv. Balans aktivi bo'yicha jami passiv bo'yicha jamiga teng bo'lishi shart."},
+  {q:"Balans aktivining I bo'limi nima?",a:"Uzoq muddatli aktivlar: asosiy vositalar, nomoddiy aktivlar, uzoq muddatli investitsiyalar, kapital qo'yilmalar."},
+  {q:"Balans aktivining II bo'limi nima?",a:"Joriy aktivlar: tovar-moddiy zahiralar, debitorlik qarzlari, pul mablag'lari, qisqa muddatli investitsiyalar."},
+  {q:"Asosiy vositalar qaysi hisobvaraqlarda hisobga olinadi?",a:"0100 va 0300-hisobvaraqlarda, eskirish esa 0200-hisobvaraqlarda aks ettiriladi."},
+  {q:"Nomoddiy aktivlar nima?",a:"Moddiy shakliga ega bo'lmagan uzoq muddatli aktivlar: litsenziyalar, patentlar, gudvill. 0400-hisobvaraqlarda hisobga olinadi."},
+  {q:"Ustav kapitali qaysi hisobvaraqda?",a:"8300-hisobvaraqlarda tashkilotning ta'sis hujjatlarida ro'yxatdan o'tkazilgan ustav kapitali aks ettiriladi."},
+  {q:"Joriy likvidlilik koeffitsiyenti qanday hisoblanadi?",a:"Joriy aktivlar / Joriy majburiyatlar. Korxonaning qisqa muddatli qarzlarni to'lash qobiliyatini ko'rsatadi."},
+  {q:"Gorizontal tahlil nima?",a:"Ko'rsatkichlarning davrdan davrga o'sish yoki pasayish dinamikasini foiz va summa o'zgarishi sifatida o'rganish."},
+  {q:"Vertikal tahlil nima?",a:"Barcha ko'rsatkichlarni balans valyutasiga foiz ulushi sifatida taqdim etish, tuzilishni ko'rish imkoni."},
+  {q:"Tezkor likvidlilik koeffitsiyenti nimadan farq qiladi?",a:"Joriy likvidlilikdan farqi — TMZ va oldindan to'langan xarajatlar chiqarib tashlanadi, faqat yuqori likvidli aktivlar hisobga olinadi."},
+  {q:"Mutlaq likvidlilik koeffitsiyenti qanday hisoblanadi?",a:"Pul mablag'lari / Joriy majburiyatlar. Faqat naqd pul va ekvivalentlari hisobga olinadi."},
+  {q:"Sof rentabellik nima?",a:"Sof foyda / Sof tushum nisbati. Korxonaning har bir so'm tushumdan qancha foyda olishini ko'rsatadi."},
+  {q:"Moliyaviy barqarorlik koeffitsiyenti nima?",a:"Xususiy kapital / Balans valyutasi nisbati. Korxonaning o'z mablag'lari bilan ta'minlanganligini ko'rsatadi."},
+  {q:"Moliyaviy leveredj nima?",a:"Qarz kapitali / Xususiy kapital nisbati. Korxonaning qarz mablag'lariga qanchalik bog'liq ekanligini ko'rsatadi."},
+  {q:"Debitorlik qarzi nima?",a:"Boshqa tashkilotlar va shaxslarning korxonaga bo'lgan qarzi. 4000-hisobvaraqlarda aks ettiriladi."},
+  {q:"Kreditorlik qarzi nima?",a:"Korxonaning boshqa tashkilotlar va shaxslarga bo'lgan qarzi. 6000-7000 hisobvaraqlarda aks ettiriladi."},
+  {q:"TMZ aylanish koeffitsiyenti nima?",a:"Sotish tannarxi / O'rtacha TMZ qoldig'i. Korxona yiliga necha marta to'liq ishlab chiqarish siklini amalga oshirishini ko'rsatadi."},
+  {q:"Balans ming so'mda to'ldirilishi shartmi?",a:"Ha, BHMS talabiga ko'ra balans ming so'mda to'ldiriladi."},
+  {q:"Aktivlar rentabelligi qanday hisoblanadi?",a:"Sof foyda / Jami aktivlar. Korxona aktivlarining foyda keltirish darajasini ko'rsatadi."},
+];
+
+let flashIdx=0, flipped=false;
+function showFlash(){
+  document.getElementById('flashQ').textContent=flashcards[flashIdx].q;
+  document.getElementById('flashA').textContent=flashcards[flashIdx].a;
+  document.getElementById('flashCounter').textContent=(flashIdx+1)+' / '+flashcards.length;
+  document.getElementById('flashCard').classList.remove('flipped');
+  flipped=false;
+}
+function flipCard(){ flipped=!flipped; document.getElementById('flashCard').classList.toggle('flipped',flipped); }
+function nextFlash(){ flashIdx=(flashIdx+1)%flashcards.length; showFlash(); }
+function prevFlash(){ flashIdx=(flashIdx-1+flashcards.length)%flashcards.length; showFlash(); }
+showFlash();
+
+// ===================== WHEEL =====================
+const wheelCategories=[
+  {name:"Qonunchilik",color:"#1565c0",light:"#1e88e5"},
+  {name:"Hujjatlar",color:"#6a1b9a",light:"#8e24aa"},
+  {name:"Balans hisoboti",color:"#00695c",light:"#00897b"},
+  {name:"Moliyaviy tahlil",color:"#bf360c",light:"#e64a19"}
+];
+
+const wheelQuestions={
+  "Qonunchilik":[
+    {q:"BHMS qisqartmasi nimani anglatadi?",o:["Buxgalteriya hisobi standarti","Byudjet hisobi standarti","Bank hisobi standarti","Bojxona hisobi standarti"],c:0},
+    {q:"Balans shakli qaysi nizomga ilovada keltirilgan?",o:["Moliyaviy hisobot nizomi","Soliq kodeksi nizomi","Bank nizomi ilovasi","Audit standartlari nizomi"],c:0},
+    {q:"1-son BHMS qaysi bobiga amal qilinadi?",o:["6-bob tartibiga","3-bob tartibiga","9-bob tartibiga","1-bob tartibiga"],c:0},
+    {q:"AV qayta baholash qachon bekor qilindi?",o:["2021 yil 1 yanvar","2020 yil 1 mart","2022 yil 1 iyul","2019 yil 1 yanvar"],c:0},
+    {q:"NMA qayta baholash davriyligini kim belgilaydi?",o:["Tashkilot o'zi belgilaydi","Soliq organi belgilaydi","Vazirlik belgilaydi","Davlat belgilaydi"],c:0},
+    {q:"Da'vo muddati o'tgan qarz qanday hisoblanadi?",o:["Muddati o'tgan qarz","Joriy majburiyat deb","Uzoq muddatli qarz deb","Shartli majburiyat deb"],c:0},
+    {q:"Balans qanday valyutada to'ldiriladi?",o:["Ming so'mda ifodalanadi","Dollar valyutasida","Yevro valyutasida","So'm va dollarda"],c:0},
+    {q:"NMA qayta baholash qaysi BHMSda?",o:["7-son BHMS talabi","5-son BHMS talabi","1-son BHMS talabi","3-son BHMS talabi"],c:0},
+    {q:"AV eskirishi qaysi hisobvaraqda?",o:["0200-hisobvaraqlarda","0100-hisobvaraqlarda","0300-hisobvaraqlarda","0400-hisobvaraqlarda"],c:0},
+    {q:"Moliyaviy hisobot kimga taqdim etiladi?",o:["DSI organlariga","Faqat bankka","Faqat sudga","Faqat muassisga"],c:0},
+    {q:"Gudvill qaysi aktivlar tarkibida?",o:["Nomoddiy aktivlarda","Asosiy vositalarda","Joriy aktivlarda","Kapital qo'yilmalarda"],c:0},
+    {q:"5-son BHMS nimaga tegishli?",o:["Asosiy vositalar hisob","Nomoddiy aktivlar hisob","Joriy aktivlar hisob","Soliq hisobi tartibiga"],c:0},
+    {q:"Hisobot davri boshi ma'lumotlari qayerdan?",o:["Avvalgi davr oxiridan","Joriy davr boshidan","Soliq hisobotidan","Bank ko'chirmasidan"],c:0},
+    {q:"Muddati o'tgan qarz rasshifrovkasi qayerda?",o:["Balansga ilovada","Foyda hisobotida","Izohda ko'rsatiladi","Pul oqimi hisobotida"],c:0},
+    {q:"Balansning 3-ustunida nima ko'rsatiladi?",o:["Davr boshidagi qoldiq","Davr oxiridagi qoldiq","Yillik o'zgarishlar","Foiz ulushlari"],c:0},
+    {q:"Balansning 4-ustunida nima ko'rsatiladi?",o:["Davr oxiridagi qoldiq","Davr boshidagi qoldiq","Yillik o'zgarishlar","Foiz ulushlari"],c:0},
+    {q:"Soliq imtiyozlari qaysi hujjatda belgilangan?",o:["Soliq kodeksida","Fuqarolik kodeksi","Mehnat kodeksida","Bank qonunida"],c:0},
+    {q:"Hisob siyosatini kim tasdiqlaydi?",o:["Korxona rahbari","Soliq inspektori","Bank boshqaruvchisi","Davlat organi"],c:0},
+    {q:"Moliyaviy hisobot qancha shakldan iborat?",o:["Beshta asosiy shakl","Uchta asosiy shakl","Yettita asosiy shakl","To'rtta asosiy shakl"],c:0},
+    {q:"Emissiyaviy daromad qayerda aks etadi?",o:["Qo'shilgan kapitalda","Ustav kapitalida","Rezerv kapitalida","Taqsimlanmagan foyda"],c:0},
+  ],
+  "Hujjatlar":[
+    {q:"Balans aktivida nechta bo'lim bor?",o:["Ikkita bo'lim bor","Uchta bo'lim bor","To'rtta bo'lim bor","Bitta bo'lim bor"],c:0},
+    {q:"Balans passivida nechta bo'lim bor?",o:["Ikkita bo'lim bor","Uchta bo'lim bor","To'rtta bo'lim bor","Bitta bo'lim bor"],c:0},
+    {q:"AV boshlang'ich qiymati qaysi satrda?",o:["010-satrda joylashgan","012-satrda joylashgan","020-satrda joylashgan","030-satrda joylashgan"],c:0},
+    {q:"AV qoldiq qiymati qaysi satrda?",o:["012-satrda joylashgan","010-satrda joylashgan","011-satrda joylashgan","022-satrda joylashgan"],c:0},
+    {q:"NMA boshlang'ich qiymati qaysi satrda?",o:["020-satrda joylashgan","010-satrda joylashgan","030-satrda joylashgan","040-satrda joylashgan"],c:0},
+    {q:"Ustav kapitali qaysi satrda?",o:["410-satrda joylashgan","430-satrda joylashgan","450-satrda joylashgan","460-satrda joylashgan"],c:0},
+    {q:"Taqsimlanmagan foyda qaysi satrda?",o:["450-satrda joylashgan","410-satrda joylashgan","430-satrda joylashgan","470-satrda joylashgan"],c:0},
+    {q:"TMZ jami qaysi satrda aks etadi?",o:["140-satrda joylashgan","150-satrda joylashgan","160-satrda joylashgan","180-satrda joylashgan"],c:0},
+    {q:"Tayyor mahsulot qaysi satrda?",o:["170-satrda joylashgan","150-satrda joylashgan","180-satrda joylashgan","140-satrda joylashgan"],c:0},
+    {q:"Tovarlar qaysi satrda ko'rsatiladi?",o:["180-satrda joylashgan","170-satrda joylashgan","150-satrda joylashgan","160-satrda joylashgan"],c:0},
+    {q:"Aktiv I bo'lim jami qaysi satrda?",o:["130-satrda joylashgan","140-satrda joylashgan","400-satrda joylashgan","480-satrda joylashgan"],c:0},
+    {q:"Passiv I bo'lim jami qaysi satrda?",o:["480-satrda joylashgan","130-satrda joylashgan","400-satrda joylashgan","770-satrda joylashgan"],c:0},
+    {q:"Balans aktivi jami qaysi satrda?",o:["400-satrda joylashgan","480-satrda joylashgan","780-satrda joylashgan","770-satrda joylashgan"],c:0},
+    {q:"Balans passivi jami qaysi satrda?",o:["780-satrda joylashgan","400-satrda joylashgan","480-satrda joylashgan","770-satrda joylashgan"],c:0},
+    {q:"Joriy majburiyatlar jami qaysi satrda?",o:["600-satrda joylashgan","490-satrda joylashgan","770-satrda joylashgan","780-satrda joylashgan"],c:0},
+    {q:"Ishlab chiqarish zahiralari qaysi satr?",o:["150-satrda joylashgan","140-satrda joylashgan","160-satrda joylashgan","170-satrda joylashgan"],c:0},
+    {q:"Pul mablag'lari qaysi satrda?",o:["320-satrda joylashgan","310-satrda joylashgan","330-satrda joylashgan","340-satrda joylashgan"],c:0},
+    {q:"Qo'shilgan kapital qaysi satrda?",o:["420-satrda joylashgan","410-satrda joylashgan","430-satrda joylashgan","440-satrda joylashgan"],c:0},
+    {q:"Rezerv kapitali qaysi satrda ko'rsatiladi?",o:["430-satrda joylashgan","410-satrda joylashgan","420-satrda joylashgan","450-satrda joylashgan"],c:0},
+    {q:"Debitorlar jami qaysi satrda?",o:["210-satrda joylashgan","200-satrda joylashgan","220-satrda joylashgan","230-satrda joylashgan"],c:0},
+  ],
+  "Balans hisoboti":[
+    {q:"Balans aktivi nimani aks ettiradi?",o:["Korxona mol-mulkini","Foyda summalarini","Soliq to'lovlarini","Kredit qarzlarini"],c:0},
+    {q:"Balans passivi nimani aks ettiradi?",o:["Mablag'lar manbalarini","Faqat qarz summalarni","Faqat foyda miqdorini","Soliq majburiyatlarni"],c:0},
+    {q:"AV qoldiq qiymati qanday hisoblanadi?",o:["Boshlang'ich minus eskirish","Boshlang'ich plus eskirish","Faqat eskirish summasi","Faqat boshlang'ich qiymat"],c:0},
+    {q:"TMZ tarkibiga nima kiradi?",o:["Xom ashyo va materiallar","Faqat tayyor mahsulot","Faqat pul mablag'lari","Faqat debitorlik qarzi"],c:0},
+    {q:"Tugallanmagan ishlab chiqarish nima?",o:["Tayyor bo'lmagan mahsulot","Sotilgan tayyor mahsulot","Omborga qabul qilingan","Qaytarilgan mahsulot"],c:0},
+    {q:"Kelgusi davr xarajatlari nima?",o:["Oldindan to'langan xarajat","Hisoblangan qarz summasi","Olingan bo'nak summasi","To'langan soliq summasi"],c:0},
+    {q:"Uzoq muddatli investitsiyalar nima?",o:["Qimmatli qog'ozlar qo'yilma","Qisqa muddatli kredit","Joriy debitorlik qarzi","Pul mablag'lari qoldig'i"],c:0},
+    {q:"Kapital qo'yilmalar nimani o'z ichiga oladi?",o:["Tugallanmagan qurilishni","Tayyor mahsulotlarni","Debitorlik qarzlarini","Pul mablag'larini"],c:0},
+    {q:"Maqsadli tushumlar qaysi bo'limda?",o:["O'z mablag'lari bo'limi","Majburiyatlar bo'limida","Joriy aktivlar bo'limi","Uzoq muddatli aktivlar"],c:0},
+    {q:"Qisqa muddatli bank kreditlari qaysi bo'limda?",o:["Joriy majburiyatlarda","Uzoq muddatli bo'limda","O'z mablag'lari bo'limi","Joriy aktivlar bo'limi"],c:0},
+    {q:"Operativ ijara bo'yicha qarz qayerda?",o:["Boshqa kreditorlik qarz","Uzoq muddatli investitsiya","Debitorlik qarzlarida","Kapital qo'yilmalarda"],c:0},
+    {q:"Aksiyalarni sotishdan emissiyaviy daromad qayerda?",o:["Qo'shilgan kapitalda","Ustav kapitalida","Rezerv kapitalida","Taqsimlanmagan foyda"],c:0},
+    {q:"Dividendlar bo'yicha qarz qayerda?",o:["Muassislarga qarzda","Ustav kapitalida","Mehnat haqida","Bank kreditlarida"],c:0},
+    {q:"Sotib olingan xususiy aksiyalar qayerda?",o:["Passivda minus belgi","Aktivning I bo'limida","Joriy aktivlarda","Majburiyatlarda ko'rsat"],c:0},
+    {q:"Rezerv fondi nimadan shakllanadi?",o:["Sof foydadan ajratmalar","Bank kreditlaridan","Soliq imtiyozlaridan","Debitorlik qarzlaridan"],c:0},
+    {q:"Kelgusi xarajatlar rezervi nima?",o:["Kelajak xarajat uchun zaxira","Joriy soliq to'lovlari","Bank kredit foizlari","Taqsimlanmagan foyda"],c:0},
+    {q:"Korxona zarari balansda qanday ko'rsatiladi?",o:["Ayiruv belgisi bilan","Qo'shilgan holda yoziladi","Alohida satrda yoziladi","Ko'rsatilmaydi umuman"],c:0},
+    {q:"Veksellar qarzini qayerda ko'rsatamiz?",o:["Debitorlik qarzlarida","Kreditorlik qarzlarida","Ustav kapitalida","Pul mablag'larida"],c:0},
+    {q:"130-satrda nima hisoblanadi?",o:["Aktiv I bo'lim jami","Aktiv II bo'lim jami","Passiv I bo'lim jami","Balans aktiv jami"],c:0},
+    {q:"Balansda aktiv = passiv bo'lmasa nima?",o:["Xatolik mavjudligini","Foyda oshganligini","Zarar ko'rilganligini","Normal holatni bildiradi"],c:0},
+  ],
+  "Moliyaviy tahlil":[
+    {q:"Gorizontal tahlil nimani o'rganadi?",o:["Davrlar orasida dinamika","Balans tuzilishini","Faqat foyda miqdorini","Faqat zarar summasini"],c:0},
+    {q:"Vertikal tahlil nimani ko'rsatadi?",o:["Foiz ulushini ko'rsatad","Davrlar dinamikasini","Faqat soliq summasini","Faqat pul oqimlarini"],c:0},
+    {q:"Joriy likvidlilik qanday hisoblanadi?",o:["Joriy aktiv/majburiyat","Pul/joriy majburiyatlar","Aktiv/passiv nisbati","Foyda/zarar nisbati"],c:0},
+    {q:"Tezkor likvidlilik formulasi qanday?",o:["(JA-TMZ)/majburiyatlar","JA/uzoq muddatli qarz","Pul/barcha aktivlar","Foyda/joriy aktivlar"],c:0},
+    {q:"Mutlaq likvidlilik formulasi qanday?",o:["Pul/joriy majburiyatlar","JA/joriy majburiyatlar","Aktiv/passiv nisbati","Foyda/tushum nisbati"],c:0},
+    {q:"Sof rentabellik formulasi nima?",o:["Sof foyda/sof tushum","Foyda/barcha aktivlar","Tushum/xarajat nisbati","Aktiv/kapital nisbati"],c:0},
+    {q:"Aktivlar rentabelligi formulasi?",o:["Sof foyda/jami aktiv","Sof foyda/sof tushum","Foyda/xususiy kapital","Tushum/majburiyatlar"],c:0},
+    {q:"Moliyaviy barqarorlik formulasi?",o:["Xususiy kapital/balans","Qarz/xususiy kapital","Aktiv/passiv nisbati","Foyda/balans nisbati"],c:0},
+    {q:"Moliyaviy leveredj nimani ko'rsatadi?",o:["Qarzga bog'liqlik daraja","Foyda darajasini","Likvidlilik holatini","Tushum ko'rsatkichini"],c:0},
+    {q:"TMZ aylanish kunlarda qanday?",o:["365/aylanish koeffitsiyent","Tushum/TMZ nisbati","Foyda/TMZ nisbati","Aktiv/TMZ nisbati"],c:0},
+    {q:"Debitorlik aylanishi nimani ko'rsatadi?",o:["Qarz undirish tezligi","Tovar sotish tezligi","Ishlab chiqarish hajmi","Foyda o'sish tezligi"],c:0},
+    {q:"Yalpi foyda qanday hisoblanadi?",o:["Tushum minus tannarx","Tushum minus soliq","Foyda minus xarajat","Aktiv minus passiv"],c:0},
+    {q:"Operatsion foyda nima?",o:["Yalpi foyda-davr xarajat","Sof foyda-soliq summasi","Tushum-barcha xarajatlar","Aktiv-majburiyat farqi"],c:0},
+    {q:"Joriy likvidlilik 2 dan katta bo'lsa?",o:["Yaxshi to'lov qobiliyat","Qarz ko'payganligini","Zarar ko'rilganligini","Foyda kamayganligini"],c:0},
+    {q:"Moliyaviy barqarorlik 70% bo'lsa?",o:["Yaxshi barqarorlik holat","Qarz oshganligini","Zarar ko'rilganligini","Bankrotlik xavfini"],c:0},
+    {q:"Xususiy kapital rentabelligi nima?",o:["Sof foyda/xususiy kapit","Foyda/joriy aktivlar","Tushum/barcha aktivlar","Aktiv/passiv nisbati"],c:0},
+    {q:"Debitorlik qarzining o'sishi nimani anglatadi?",o:["Qarz undirish muammosi","Foyda oshganligini","Sotish kamayganligini","Soliq kamayganligini"],c:0},
+    {q:"Sotish tannarxi o'ssa nima bo'ladi?",o:["Yalpi foyda kamayadi","Sof tushum oshadi","Aktiv summasi oshadi","Soliq summasi kamayadi"],c:0},
+    {q:"Pul mablag'lari 30% kamaysa?",o:["Likvidlilik pasayadi","Foyda ko'payadi","Aktiv qiymati oshadi","Soliq kamayadi"],c:0},
+    {q:"Koeffitsiyentlar tahlili nima uchun?",o:["Moliyaviy holat baholash","Faqat soliq hisoblash","Faqat foyda hisoblash","Faqat balans to'ldirish"],c:0},
+  ]
+};
+
+let wheelAngle=0, spinning=false;
+let wScore=0, wCorrect=0, wWrong=0, wCount=0;
+const usedQuestions={};
+wheelCategories.forEach(c=>usedQuestions[c.name]=[]);
+
+const wCanvas=document.getElementById('wheelCanvas');
+const wCtx=wCanvas.getContext('2d');
+const segments=wheelCategories.length;
+const segAngle=2*Math.PI/segments;
+
+function drawWheel(angle){
+  const cx=190,cy=190,r=175;
+  wCtx.clearRect(0,0,380,380);
+  for(let i=0;i<segments;i++){
+    const start=angle+i*segAngle;
+    const end=start+segAngle;
+    wCtx.beginPath();
+    wCtx.moveTo(cx,cy);
+    wCtx.arc(cx,cy,r,start,end);
+    wCtx.closePath();
+    const grad=wCtx.createRadialGradient(cx,cy,30,cx,cy,r);
+    grad.addColorStop(0,wheelCategories[i].light);
+    grad.addColorStop(1,wheelCategories[i].color);
+    wCtx.fillStyle=grad;
+    wCtx.fill();
+    wCtx.strokeStyle='rgba(255,255,255,0.3)';
+    wCtx.lineWidth=2;
+    wCtx.stroke();
+
+    wCtx.save();
+    wCtx.translate(cx,cy);
+    wCtx.rotate(start+segAngle/2);
+    wCtx.textAlign='center';
+    wCtx.fillStyle='#fff';
+    wCtx.font='bold 14px Nunito';
+    const words=wheelCategories[i].name.split(' ');
+    words.forEach((w,wi)=>wCtx.fillText(w,r*0.6,-6+(wi*18)-(words.length-1)*9));
+    wCtx.restore();
+  }
+  // center
+  wCtx.beginPath();
+  wCtx.arc(cx,cy,28,0,2*Math.PI);
+  wCtx.fillStyle='#1a2240';
+  wCtx.fill();
+  wCtx.strokeStyle='var(--gold)';
+  wCtx.lineWidth=3;
+  wCtx.stroke();
+  wCtx.fillStyle='#ffd700';
+  wCtx.font='bold 11px Nunito';
+  wCtx.textAlign='center';
+  wCtx.fillText('OMAD',cx,cy+4);
+}
+drawWheel(0);
+
+function getSegmentIndex(angle){
+  // pointer at top = -PI/2
+  let normalized=((-angle-Math.PI/2)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  return Math.floor(normalized/segAngle)%segments;
+}
+
+function spinWheel(){
+  if(spinning||wCount>=20) return;
+  spinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  playSpinSound();
+  const extraSpins=3+Math.random()*3;
+  const targetAngle=wheelAngle+extraSpins*2*Math.PI+Math.random()*2*Math.PI;
+  const duration=4000;
+  const startTime=performance.now();
+  const startAngle=wheelAngle;
+
+  function animate(now){
+    const elapsed=now-startTime;
+    const progress=Math.min(elapsed/duration,1);
+    const ease=1-Math.pow(1-progress,3);
+    wheelAngle=startAngle+(targetAngle-startAngle)*ease;
+    drawWheel(wheelAngle);
+    if(progress<1){
+      requestAnimationFrame(animate);
+    } else {
+      spinning=false;
+      const idx=getSegmentIndex(wheelAngle);
+      const cat=wheelCategories[idx].name;
+      showWheelQuestion(cat);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+let wheelTimer;
+function showWheelQuestion(cat){
+  const qs=wheelQuestions[cat];
+  const available=qs.filter((_,i)=>!usedQuestions[cat].includes(i));
+  if(available.length===0){
+    // reset this category
+    usedQuestions[cat]=[];
+    return showWheelQuestion(cat);
+  }
+  const origIdx=qs.indexOf(available[Math.floor(Math.random()*available.length)]);
+  usedQuestions[cat].push(origIdx);
+  const question=qs[origIdx];
+
+  const overlay=document.getElementById('qOverlay');
+  overlay.classList.add('show');
+
+  const catColors={"Qonunchilik":"#1e88e5","Hujjatlar":"#8e24aa","Balans hisoboti":"#00897b","Moliyaviy tahlil":"#e64a19"};
+  document.getElementById('qCat').textContent=cat;
+  document.getElementById('qCat').style.background=catColors[cat]||'#333';
+  document.getElementById('qText').textContent=question.q;
+
+  // Shuffle options
+  const indices=[0,1,2,3];
+  for(let i=indices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]];}
+
+  const optsDiv=document.getElementById('qOpts');
+  optsDiv.innerHTML='';
+  const labels=['A','B','C','D'];
+  indices.forEach((oi,li)=>{
+    const btn=document.createElement('button');
+    btn.className='q-opt';
+    btn.textContent=labels[li]+') '+question.o[oi];
+    btn.onclick=()=>answerWheel(oi,question.c,btn);
+    optsDiv.appendChild(btn);
+  });
+
+  // Timer
+  let timeLeft=20;
+  document.getElementById('timerFill').style.width='100%';
+  document.getElementById('timerText').textContent=timeLeft;
+  document.getElementById('timerFill').style.background='linear-gradient(90deg, var(--green), var(--accent))';
+
+  clearInterval(wheelTimer);
+  wheelTimer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timerFill').style.width=(timeLeft/20*100)+'%';
+    document.getElementById('timerText').textContent=timeLeft;
+    if(timeLeft<=5){
+      document.getElementById('timerFill').style.background='linear-gradient(90deg, var(--red), var(--orange))';
+      playTickSound();
+    }
+    if(timeLeft<=0){
+      clearInterval(wheelTimer);
+      // timeout = wrong
+      wWrong++; wCount++;
+      playWrongSound();
+      document.querySelectorAll('.q-opt').forEach((b,i)=>{
+        b.style.pointerEvents='none';
+        if(indices[i]===0) b.classList.add('correct');
+      });
+      updateWheelStats();
+      setTimeout(closeQuestion,2000);
+    }
+  },1000);
+}
+
+function answerWheel(chosen,correct,btn){
+  clearInterval(wheelTimer);
+  document.querySelectorAll('.q-opt').forEach(b=>b.style.pointerEvents='none');
+  wCount++;
+  if(chosen===correct){
+    btn.classList.add('correct');
+    wCorrect++; wScore+=10;
+    playCorrectSound();
+    launchFireworks();
+    playVictoryMusic();
+  } else {
+    btn.classList.add('wrong');
+    wWrong++;
+    playWrongSound();
+    // show correct
+    document.querySelectorAll('.q-opt').forEach(b=>{
+      if(b.textContent.substring(3)===document.getElementById('qText').textContent) return;
+    });
+    const optsDiv=document.getElementById('qOpts');
+    const allBtns=optsDiv.querySelectorAll('.q-opt');
+    const indices2=[...document.getElementById('qOpts').children];
+    // just highlight correct
+    allBtns.forEach(b=>{
+      const txt=b.textContent.substring(3);
+      const qData=Object.values(wheelQuestions).flat().find(q=>q.q===document.getElementById('qText').textContent);
+      if(qData && txt===qData.o[qData.c]) b.classList.add('correct');
+    });
+  }
+  updateWheelStats();
+  setTimeout(closeQuestion,2000);
+}
+
+function closeQuestion(){
+  document.getElementById('qOverlay').classList.remove('show');
+  if(wCount>=20){
+    document.getElementById('spinBtn').style.display='none';
+    document.getElementById('wheelEnd').style.display='block';
+    document.getElementById('wheelFinal').textContent=
+      `Jami ball: ${wScore} | To'g'ri: ${wCorrect} | Noto'g'ri: ${wWrong}`;
+    if(wCorrect>=15) playVictoryMusic();
+  } else {
+    document.getElementById('spinBtn').disabled=false;
+  }
+}
+
+function updateWheelStats(){
+  document.getElementById('wScore').textContent=wScore;
+  document.getElementById('wCorrect').textContent=wCorrect;
+  document.getElementById('wWrong').textContent=wWrong;
+  document.getElementById('wCount').textContent=wCount;
+}
+
+function resetWheel(){
+  wScore=0;wCorrect=0;wWrong=0;wCount=0;
+  wheelCategories.forEach(c=>usedQuestions[c.name]=[]);
+  updateWheelStats();
+  document.getElementById('spinBtn').style.display='';
+  document.getElementById('spinBtn').disabled=false;
+  document.getElementById('wheelEnd').style.display='none';
+}
+
+// ===================== TESTS =====================
+const test1Data=[
+  {q:"1. Buxgalteriya balansi nechta qismdan iborat?",o:["Aktiv va passivdan","Faqat aktivdan iborat","Uchta qismdan iborat","To'rtta qismdan iborat"],c:0},
+  {q:"2. Gorizontal tahlil nimani o'rganadi?",o:["Dinamikani davrlar aro","Faqat balans tuzilishin","Soliq miqdorini hisoblash","Foyda summasi hajmini"],c:0},
+  {q:"3. Vertikal tahlil nimani ko'rsatadi?",o:["Foiz ulushi tuzilishin","Dinamikani davrlar aro","Faqat kredit summasini","Faqat zarar miqdorini"],c:0},
+  {q:"4. Joriy likvidlilik koeffitsiyentining formulasi?",o:["Joriy aktiv/majburiyat","Pul/umumiy aktivlar","Foyda/tushum nisbati","Kapital/qarz nisbati"],c:0},
+  {q:"5. Sof rentabellik nimani aks ettiradi?",o:["Foyda/tushum nisbatini","Aktiv/passiv nisbatini","Qarz/kapital nisbatini","Soliq/foyda nisbatini"],c:0},
+  {q:"6. Balansda aktiv passivga teng bo'lishi kerakmi?",o:["Ha albatta teng bo'lish","Yo'q teng bo'lmasligi","Ba'zan teng bo'ladi","Faqat yil oxirida teng"],c:0},
+  {q:"7. Asosiy vositalar qaysi bo'limda joylashgan?",o:["Uzoq muddatli aktivlar","Joriy aktivlar bo'limi","Majburiyatlar bo'limida","O'z mablag'lari bo'limi"],c:0},
+  {q:"8. TMZ qaysi bo'limga kiradi?",o:["Joriy aktivlar bo'limi","Uzoq muddatli aktivlar","Passiv bo'limiga kiradi","Majburiyatlar bo'limida"],c:0},
+  {q:"9. Ustav kapitali qaysi bo'limda?",o:["O'z mablag'lari bo'limi","Joriy aktivlar bo'limi","Majburiyatlar bo'limida","Uzoq muddatli aktivlar"],c:0},
+  {q:"10. Moliyaviy leveredj nimani bildiradi?",o:["Qarzga bog'liqlik daraja","Foyda o'sish tezligini","Soliq miqdorini bildiradi","Balans tuzilishini"],c:0},
+];
+
+const test2Data=[
+  {q:"1. Quyidagi fikrlarning qaysi biri noto'g'ri?",o:["Aktiv passivga teng emas","Aktiv passivga teng","Balans ikkiga bo'linadi","Balans hisobot shakli"],c:0},
+  {q:"2. Balansda nima yetishmayapti: aktiv bor, passiv yo'q?",o:["Mablag'lar manbayi yo'q","Mol-mulk ko'rsatilmagan","Soliq hisobi yetishmaydi","Foyda hisobi yetishmaydi"],c:0},
+  {q:"3. TMZ aylanishi sekinlashsa nima noto'g'ri?",o:["Sotish bilan muammo bor","Foyda tez oshmoqda","Soliq to'lovlar kamaydi","Kredit to'lovlar oshdi"],c:0},
+  {q:"4. Debitorlik qarzi oshsa nimaga shubha qilish kerak?",o:["Qarz undirish muammosi","Foyda tez oshayotganiga","Soliq kamayganligiga","Mahsulot kamayganiga"],c:0},
+  {q:"5. Joriy likvidlilik 0,5 bo'lsa nima noto'g'ri?",o:["To'lov qobiliyati past","To'lov qobiliyati yaxshi","Barqarorlik darajasi osh","Rentabellik yuqori holat"],c:0},
+  {q:"6. Pul kamayganda AV oshsa nima deyish mumkin?",o:["Investitsiya qilingan","Foyda ko'paygan holat","Qarz kamaygan holat","Soliq to'langan holat"],c:0},
+  {q:"7. Tannarx o'sishi tushumdan oshsa qanday tuzatiladi?",o:["Ishlab chiqarish xarajat","Sotish hajmini kamaytir","Soliq imtiyozini olish","Kreditni ko'paytirish"],c:0},
+  {q:"8. Quyidagilarning qaysi biri to'g'ri emas?",o:["AV joriy aktivga kirad","AV uzoq muddatli aktiv","AV eskirishi hisoblanadi","AV boshlang'ich qiymati"],c:0},
+  {q:"9. Barqarorlik 30% bo'lsa nima yetishmayapti?",o:["O'z mablag'lari yetishmas","Qarz mablag'lari ko'p emas","Foyda yetarli darajada","Soliq imtiyozi yetishmas"],c:0},
+  {q:"10. Rentabellik manfiy bo'lsa nima noto'g'ri?",o:["Korxona zarar ko'rmoqda","Korxona foyda olmoqda","Soliq to'lovlar kamaydi","Likvidlilik oshmoqda"],c:0},
+];
+
+const test3Data=[
+  {q:"1. AV sotib olish: Dt 0800 — Kt ?",o:["Kt 6000 hisobvarag'i","Kt 5000 hisobvarag'i","Kt 8300 hisobvarag'i","Kt 0200 hisobvarag'i"],c:0},
+  {q:"2. AV foydalanishga topshirish: Dt 0100 — Kt ?",o:["Kt 0800 hisobvarag'i","Kt 0200 hisobvarag'i","Kt 6000 hisobvarag'i","Kt 5000 hisobvarag'i"],c:0},
+  {q:"3. AV eskirishini hisoblash: Dt 2000 — Kt ?",o:["Kt 0200 hisobvarag'i","Kt 0100 hisobvarag'i","Kt 0800 hisobvarag'i","Kt 6000 hisobvarag'i"],c:0},
+  {q:"4. Materiallarni olish: Dt 1000 — Kt ?",o:["Kt 6000 hisobvarag'i","Kt 5000 hisobvarag'i","Kt 0800 hisobvarag'i","Kt 2000 hisobvarag'i"],c:0},
+  {q:"5. Ish haqi hisoblash: Dt 2000 — Kt ?",o:["Kt 6700 hisobvarag'i","Kt 6000 hisobvarag'i","Kt 5000 hisobvarag'i","Kt 6400 hisobvarag'i"],c:0},
+  {q:"6. Ish haqi to'lash: Dt 6700 — Kt ?",o:["Kt 5000 hisobvarag'i","Kt 6000 hisobvarag'i","Kt 2000 hisobvarag'i","Kt 8300 hisobvarag'i"],c:0},
+  {q:"7. Mahsulot sotish: Dt 4000 — Kt ?",o:["Kt 9000 hisobvarag'i","Kt 2800 hisobvarag'i","Kt 5000 hisobvarag'i","Kt 6000 hisobvarag'i"],c:0},
+  {q:"8. Soliq hisoblash: Dt 9000 — Kt ?",o:["Kt 6400 hisobvarag'i","Kt 5000 hisobvarag'i","Kt 6700 hisobvarag'i","Kt 6000 hisobvarag'i"],c:0},
+  {q:"9. Ustav kapitali shakllanishi: Dt 4600 — Kt ?",o:["Kt 8300 hisobvarag'i","Kt 8400 hisobvarag'i","Kt 8700 hisobvarag'i","Kt 6000 hisobvarag'i"],c:0},
+  {q:"10. Kassaga pul olish: Dt 5000 — Kt ?",o:["Kt 5100 hisobvarag'i","Kt 6000 hisobvarag'i","Kt 4000 hisobvarag'i","Kt 8300 hisobvarag'i"],c:0},
+];
+
+function shuffleOpts(data){
+  return data.map(q=>{
+    const indices=[0,1,2,3];
+    for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]];}
+    const newOpts=indices.map(i=>q.o[i]);
+    const newCorrect=indices.indexOf(q.c);
+    return {...q,o:newOpts,c:newCorrect,origO:q.o};
+  });
+}
+
+const tests={
+  test1:shuffleOpts(test1Data),
+  test2:shuffleOpts(test2Data),
+  test3:shuffleOpts(test3Data)
+};
+
+function renderTest(id){
+  const area=document.getElementById(id+'Area');
+  area.innerHTML='';
+  tests[id].forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='test-q';
+    div.innerHTML=`<h4>${q.q}</h4><div class="test-opts" data-qi="${qi}"></div>`;
+    const opts=div.querySelector('.test-opts');
+    const labels=['A','B','C','D'];
+    q.o.forEach((o,oi)=>{
+      const btn=document.createElement('button');
+      btn.className='test-opt';
+      btn.textContent=labels[oi]+') '+o;
+      btn.dataset.oi=oi;
+      btn.onclick=()=>{
+        opts.querySelectorAll('.test-opt').forEach(b=>b.classList.remove('chosen'));
+        btn.classList.add('chosen');
+      };
+      opts.appendChild(btn);
+    });
+    area.appendChild(div);
+  });
+}
+
+function checkTest(id){
+  const data=tests[id];
+  let score=0;
+  const results=[];
+
+  document.querySelectorAll(`#${id}Area .test-opts`).forEach((opts,qi)=>{
+    const chosen=opts.querySelector('.chosen');
+    const chosenIdx=chosen?parseInt(chosen.dataset.oi):-1;
+    const isCorrect=chosenIdx===data[qi].c;
+    if(isCorrect) score++;
+
+    opts.querySelectorAll('.test-opt').forEach(b=>{
+      b.style.pointerEvents='none';
+      const bIdx=parseInt(b.dataset.oi);
+      if(bIdx===data[qi].c) b.classList.add('t-correct');
+      else if(bIdx===chosenIdx && !isCorrect) b.classList.add('t-wrong');
+    });
+
+    results.push({q:data[qi].q, correct:data[qi].o[data[qi].c], isCorrect,
+      chosen:chosenIdx>=0?data[qi].o[chosenIdx]:'Javob berilmagan'});
+  });
+
+  const resDiv=document.getElementById(id+'Result');
+  resDiv.style.display='block';
+  document.getElementById(id+'Score').textContent=score+' / '+data.length;
+
+  if(score>=8){ playCorrectSound(); launchFireworks(); playVictoryMusic(); }
+  else if(score>=5){ playCorrectSound(); }
+  else { playWrongSound(); }
+
+  const expDiv=document.getElementById(id+'Exp');
+  expDiv.style.display='block';
+  expDiv.innerHTML='<h4 style="color:var(--accent);margin-bottom:12px;">Batafsil tahlil:</h4>';
+  results.forEach(r=>{
+    const cls=r.isCorrect?'exp-right':'exp-wrong';
+    expDiv.innerHTML+=`<div class="exp-item ${cls}">
+      <strong>${r.q}</strong><br>
+      ${r.isCorrect?'<span style="color:var(--green);">To\'g\'ri javob berdingiz!</span>':
+      `<span style="color:var(--red);">Siz: ${r.chosen}</span><br><span style="color:var(--green);">To'g'ri: ${r.correct}</span>`}
+    </div>`;
+  });
+
+  // hide submit
+  document.querySelector(`#sec-${id} .test-submit`).style.display='none';
+}
+
+// Render all tests
+renderTest('test1');
+renderTest('test2');
+renderTest('test3');
+
+</script>
+</body>
+</html>
